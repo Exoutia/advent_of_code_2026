@@ -1,54 +1,50 @@
 from collections import Counter
-from pprint import pprint as print
 
-with open("./day-2-input.txt", "r") as f:
-    ways = "roygbv"
-    n = len(ways)
-    ways_ind = {v: i for i, v in enumerate(ways)}
+WAYS = "roygbv"
+N = len(WAYS)
+IDX = {c: i for i, c in enumerate(WAYS)}
 
-    dist_mat = {
-        v: {
-            v1: abs(j - ways_ind[v1])
-            if (j - ways_ind[v1]) < 0
-            else n - (j - ways_ind[v1])
-            for i, v1 in enumerate(ways)
-        }
-        for j, v in enumerate(ways)
-    }
-    print(dist_mat)
 
-    ins = f.read()
-    # ins = "rybryb"
-    cnt = Counter(ins)
-    visited = set()
-    key = "r"
-    rem_chars = list(cnt.keys())
+def forward_dist(from_idx: int, to_idx: int) -> int:
+    # 1..6 forward steps along the repeating 6-waypoint cycle
+    return ((to_idx - from_idx) % N) or N
 
-    arr = ""
-    while rem_chars:
-        val = ("0", 0)
-        for i in rem_chars:
-            tmp = dist_mat[key].get(i, -1)
-            if tmp > val[1]:
-                val = i, tmp
-        print(val)
-        if val[0] == "0":
-            break
-        key = val[0]
-        arr += key * cnt[key]
-        rem_chars.remove(val[0])
 
-    ins = arr
+def solve_part_one(program: str) -> int:
+    pos = IDX["r"]
+    total = 0
+    for ch in program:
+        target = IDX[ch]
+        total += forward_dist(pos, target)
+        pos = target
+    return total
 
-    start = 0
-    total_distance = 0
-    for i in ins:
-        if i not in ways:
-            continue
-        next_char = (start + 1) % n
-        total_distance += 1
-        while ways[next_char] != i:
-            next_char = (next_char + 1) % n
-            total_distance += 1
-        start = next_char
-    print(total_distance)
+
+def solve_part_two(program: str) -> int:
+    counts = Counter(program)
+    pos = IDX["r"]
+    total = 0
+
+    for _ in range(len(program)):
+        best_ch = max(
+            (ch for ch, rem in counts.items() if rem > 0),
+            key=lambda ch: forward_dist(pos, IDX[ch]),
+        )
+        target = IDX[best_ch]
+        total += forward_dist(pos, target)
+        counts[best_ch] -= 1
+        pos = target
+
+    return total
+
+
+def main() -> None:
+    with open("./day-2-input.txt", "r", encoding="utf-8") as f:
+        program = "".join(ch for ch in f.read() if ch in IDX)
+
+    print("Part 1:", solve_part_one(program))
+    print("Part 2:", solve_part_two(program))
+
+
+if __name__ == "__main__":
+    main()
