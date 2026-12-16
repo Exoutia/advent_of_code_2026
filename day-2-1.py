@@ -1,17 +1,12 @@
+WAYS = "roygbv"
+N = len(WAYS)
+IDX = {c: i for i, c in enumerate(WAYS)}
 with open("./day-2-input.txt", "r") as f:
-    ins = f.read()
-    print(set(ins))
-    ways = "roygbv"
-    n = len(ways)
-    start = 0
+    ins = f.readline()[:-1]
+    pos = IDX["r"]
     total_distance = 0
-    for i in ins:
-        if i not in ways:
-            continue
-        next_char = (start + 1) % n
-        total_distance += 1
-        while ways[next_char] != i:
-            next_char = (next_char + 1) % n
-            total_distance += 1
-        start = next_char
+    for ch in ins:
+        tar = IDX[ch]
+        total_distance += ((tar - pos) % N) or N
+        pos = tar
     print(total_distance)
